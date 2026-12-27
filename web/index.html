@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0F13" />
+    <title>ReDrama — Vertical Microdramas</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450..600,0..1,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/m3.css" />
+  </head>
+  <body>
+    <header class="mobile-topbar" id="mobile-topbar"></header>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="app-sidebar"></aside>
+
+      <main class="main-content">
+        <div class="top-header">
+          <div class="search-bar" role="search">
+            <span class="ms" style="color: var(--md-sys-color-on-surface-variant)">search</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search dramas, genres, or tags..."
+              aria-label="Search microdramas"
+            />
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a class="btn btn-tonal" href="/watch">
+              <span class="ms filled">play_arrow</span>
+              Watch For You
+            </a>
+            <a class="btn btn-outlined" href="/download">
+              <span class="ms">download</span>
+              Download Android App (.apk)
+            </a>
+          </div>
+        </div>
+
+        <!-- Featured Hero Carousel -->
+        <section id="hero-section" class="hero-card" aria-label="Featured microdrama" hidden>
+          <div class="hero-body">
+            <div class="chip-row">
+              <span class="badge badge-primary" id="hero-genre">Featured</span>
+              <span class="badge tabular" id="hero-stats"></span>
+            </div>
+            <h1 class="hero-title" id="hero-title"></h1>
+            <p class="hero-desc" id="hero-desc"></p>
+            <div class="hero-actions">
+              <a class="btn btn-filled btn-lg" id="hero-watch-btn" href="/watch">
+                <span class="ms filled">play_arrow</span>
+                Watch Episode 1
+              </a>
+              <a class="btn btn-surface btn-lg" id="hero-detail-btn" href="/series">
+                <span class="ms">info</span>
+                Episodes &amp; info
+              </a>
+            </div>
+            <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Featured slides"></div>
+          </div>
+          <div class="hero-poster-wrap">
+            <img id="hero-poster" class="hero-poster" src="" alt="" />
+          </div>
+        </section>
+
+        <!-- Continue Watching -->
+        <section id="continue-section" hidden>
+          <div class="section-header">
+            <h2 class="section-title">Continue watching</h2>
+          </div>
+          <div id="continue-grid" class="continue-grid"></div>
+        </section>
+
+        <!-- Discovery Filters + Poster Grid -->
+        <section>
+          <div class="section-header" style="flex-wrap: wrap">
+            <h2 class="section-title" id="catalog-heading">Trending microdramas</h2>
+            <div class="chip-row" id="genre-chips" role="tablist" aria-label="Filter by genre"></div>
+          </div>
+          <div id="poster-grid" class="poster-grid" aria-live="polite"></div>
+          <div id="empty-state" class="surface-card" style="text-align: center; padding: 48px 24px" hidden>
+            <span class="ms" style="font-size: 40px; color: var(--md-sys-color-on-surface-variant)">movie</span>
+            <h3 style="margin: 10px 0 6px">No dramas found</h3>
+            <p style="margin: 0 0 18px; color: var(--md-sys-color-on-surface-variant)">
+              Try clearing your search or explore all genres.
+            </p>
+            <button type="button" class="btn btn-tonal" id="reset-filters-btn">Show all dramas</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+
+    <script type="module">
+      import {
+        apiFetch,
+        formatViews,
+        getLocalProgressMap,
+        mountShell,
+        requireWebAuth,
+        showSnackbar,
+      } from '/assets/app.js';
+
+      const params = new URLSearchParams(window.location.search);
+      let activeTab = params.get('tab') === 'watchlist' ? 'watchlist' : 'home';
+      let selectedGenre = 'All';
+      let searchQuery = '';
+      let featuredList = [];
+      let heroIndex = 0;
+      let heroTimer = null;
+
+      const authedUser = await requireWebAuth();
+      if (!authedUser) {
+        throw new Error('Redirecting to access gate');
+      }
+
+      mountShell(activeTab);
+
+      const searchInput = document.getElementById('search-input');
+      const heroSection = document.getElementById('hero-section');
+      const heroGenre = document.getElementById('hero-genre');
+      const heroStats = document.getElementById('hero-stats');
+      const heroTitle = document.getElementById('hero-title');
+      const heroDesc = document.getElementById('hero-desc');
+      const heroWatchBtn = document.getElementById('hero-watch-btn');
+      const heroDetailBtn = document.getElementById('hero-detail-btn');
+      const heroPoster = document.getElementById('hero-poster');
+      const heroDots = document.getElementById('hero-dots');
+      const genreChips = document.getElementById('genre-chips');
+      const posterGrid = document.getElementById('poster-grid');
+      const emptyState = document.getElementById('empty-state');
+      const catalogHeading = document.getElementById('catalog-heading');
+
+      if (params.get('focus') === 'search') {
+        setTimeout(() => searchInput.focus(), 100);
+      }
+
+      function renderHero(idx) {
+        if (!featuredList.length || activeTab === 'watchlist') {
+          heroSection.hidden = true;
+          return;
+        }
+        heroIndex = (idx + featuredList.length) % featuredList.length;
+        const item = featuredList[heroIndex];
+        heroSection.hidden = false;
+        heroGenre.textContent = item.genre;
+        heroStats.textContent = `${item.episode_count} episodes • ${formatViews(item.views)} views`;
+        heroTitle.textContent = item.title;
+        heroDesc.textContent = item.description;
+        heroPoster.src = item.cover_url;
+        heroPoster.alt = item.title;
+
+        const resumeEp = item.progress?.episode_number || 1;
+        heroWatchBtn.href = `/watch?series=${encodeURIComponent(item.slug)}&ep=${resumeEp}`;
+        heroWatchBtn.innerHTML = `<span class="ms filled">play_arrow</span> ${item.progress ? `Resume Episode ${resumeEp}` : 'Watch Episode 1'}`;
+        heroDetailBtn.href = `/series?slug=${encodeURIComponent(item.slug)}`;
+
+        heroDots.innerHTML = '';
+        featuredList.forEach((s, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `hero-dot ${i === heroIndex ? 'active' : ''}`;
+          dot.setAttribute('aria-label', `Featured ${i + 1}: ${s.title}`);
+          dot.addEventListener('click', () => {
+            renderHero(i);
+            restartHeroTimer();
+          });
+          heroDots.appendChild(dot);
+        });
+      }
+
+      function restartHeroTimer() {
+        clearInterval(heroTimer);
+        if (featuredList.length > 1) {
+          heroTimer = setInterval(() => renderHero(heroIndex + 1), 6500);
+        }
+      }
+
+      async function loadGenres() {
+        try {
+          const data = await apiFetch('/api/genres');
+          const genres = ['All', ...(data.genres || []).map((g) => g.name)];
+          genreChips.innerHTML = '';
+          for (const g of genres) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `chip ${selectedGenre === g ? 'active' : ''}`;
+            btn.textContent = g;
+            btn.addEventListener('click', () => {
+              selectedGenre = g;
+              genreChips.querySelectorAll('.chip').forEach((c) => {
+                c.classList.toggle('active', c.textContent === g);
+              });
+              loadSeries();
+            });
+            genreChips.appendChild(btn);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+
+      async function loadContinueWatching() {
+        const section = document.getElementById('continue-section');
+        const grid = document.getElementById('continue-grid');
+        try {
+          const data = await apiFetch('/api/progress');
+          let list = data.progress || [];
+          if (!list.length) {
+            const localMap = getLocalProgressMap();
+            list = Object.values(localMap)
+              .filter((p) => p.series_slug && p.series_title)
+              .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+          }
+          if (!list.length || activeTab === 'watchlist') {
+            section.hidden = true;
+            return;
+          }
+          section.hidden = false;
+          grid.innerHTML = '';
+          for (const p of list.slice(0, 4)) {
+            const pct = Math.min(
+              100,
+              Math.max(8, Math.round(((p.position_seconds || 0) / (p.duration_seconds || 60)) * 100))
+            );
+            const card = document.createElement('a');
+            card.className = 'continue-card';
+            card.href = `/watch?series=${encodeURIComponent(p.series_slug)}&ep=${p.episode_number || 1}`;
+            card.innerHTML = `
+              <img class="continue-thumb" src="${p.series_cover_url || '/assets/posters/obsidian-tower.svg'}" alt="">
+              <div class="continue-meta">
+                <strong style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></strong>
+                <span class="tabular" style="font-size:12px;color:var(--md-sys-color-on-surface-variant)"></span>
+                <div class="continue-bar"><span style="width:${pct}%"></span></div>
+              </div>
+              <span class="ms filled" style="color:var(--md-sys-color-primary)">play_circle</span>
+            `;
+            card.querySelector('strong').textContent = p.series_title;
+            card.querySelector('span.tabular').textContent = `Episode ${p.episode_number || 1} • ${Math.floor(p.position_seconds || 0)}s`;
+            grid.appendChild(card);
+          }
+        } catch {
+          section.hidden = true;
+        }
+      }
+
+      async function loadSeries() {
+        const qs = new URLSearchParams();
+        if (selectedGenre !== 'All') qs.set('genre', selectedGenre);
+        if (searchQuery.trim()) qs.set('q', searchQuery.trim());
+        if (activeTab === 'watchlist') qs.set('bookmarked', 'true');
+
+        catalogHeading.textContent =
+          activeTab === 'watchlist'
+            ? 'Your watchlist'
+            : searchQuery.trim()
+              ? `Search results for "${searchQuery.trim()}"`
+              : selectedGenre === 'All'
+                ? 'Trending microdramas'
+                : `${selectedGenre} microdramas`;
+
+        try {
+          const data = await apiFetch(`/api/series?${qs.toString()}`);
+          const list = data.series || [];
+
+          if (activeTab === 'home' && selectedGenre === 'All' && !searchQuery.trim()) {
+            featuredList = list.filter((s) => s.is_featured);
+            if (!featuredList.length) featuredList = list.slice(0, 3);
+            renderHero(0);
+            restartHeroTimer();
+          } else if (activeTab === 'watchlist') {
+            heroSection.hidden = true;
+          }
+
+          posterGrid.innerHTML = '';
+          emptyState.hidden = list.length > 0;
+
+          for (const s of list) {
+            const card = document.createElement('article');
+            card.className = 'poster-card';
+
+            const resumePct = s.progress
+              ? Math.min(
+                  100,
+                  Math.max(10, Math.round((s.progress.position_seconds / (s.progress.duration_seconds || 60)) * 100))
+                )
+              : 0;
+
+            card.innerHTML = `
+              <div class="poster-media">
+                <a href="/series?slug=${encodeURIComponent(s.slug)}" aria-label="">
+                  <img src="${s.cover_url}" alt="" loading="lazy">
+                </a>
+                <span class="poster-badge-top"></span>
+                <button type="button" class="poster-bookmark-btn ${s.bookmarked ? 'saved' : ''}" aria-label="Save to watchlist">
+                  <span class="ms ${s.bookmarked ? 'filled' : ''}">bookmark</span>
+                </button>
+                ${resumePct ? `<div class="poster-progress-bar"><div class="poster-progress-fill" style="width:${resumePct}%"></div></div>` : ''}
+              </div>
+              <a class="poster-info" href="/series?slug=${encodeURIComponent(s.slug)}">
+                <h3 class="poster-title"></h3>
+                <div class="poster-meta tabular">
+                  <span class="ep-count"></span>
+                  <span class="view-count"></span>
+                </div>
+              </a>
+            `;
+
+            card.querySelector('.poster-media a').setAttribute('aria-label', s.title);
+            card.querySelector('img').alt = s.title;
+            card.querySelector('.poster-badge-top').textContent = s.genre;
+            card.querySelector('.poster-title').textContent = s.title;
+            card.querySelector('.ep-count').textContent = `${s.episode_count} eps`;
+            card.querySelector('.view-count').textContent = `${formatViews(s.views)} views`;
+
+            const bmBtn = card.querySelector('.poster-bookmark-btn');
+            bmBtn.addEventListener('click', async (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              try {
+                const res = await apiFetch(`/api/bookmarks/${s.id}`, { method: 'POST' });
+                bmBtn.classList.toggle('saved', res.bookmarked);
+                bmBtn.querySelector('.ms').classList.toggle('filled', res.bookmarked);
+                showSnackbar(res.bookmarked ? 'Added to watchlist' : 'Removed from watchlist');
+                if (activeTab === 'watchlist' && !res.bookmarked) {
+                  card.remove();
+                  if (!posterGrid.children.length) emptyState.hidden = false;
+                }
+              } catch (err) {
+                showSnackbar(err.message);
+              }
+            });
+
+            posterGrid.appendChild(card);
+          }
+        } catch (err) {
+          showSnackbar(err.message);
+        }
+      }
+
+      let searchDebounce;
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(loadSeries, 220);
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        activeTab = 'home';
+        selectedGenre = 'All';
+        searchQuery = '';
+        searchInput.value = '';
+        window.history.replaceState({}, '', '/');
+        mountShell('home');
+        loadGenres();
+        loadContinueWatching();
+        loadSeries();
+      });
+
+      loadGenres();
+      loadContinueWatching();
+      loadSeries();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ReDrama" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/surface_obsidian</item>
+        <item name="android:statusBarColor">@color/surface_obsidian</item>
+        <item name="android:navigationBarColor">@color/surface_container</item>
+    </style>
+
+    <color name="surface_obsidian">#0F0F13</color>
+    <color name="surface_container">#1A1A22</color>
+</resources>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="iconBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8A2916"/>
+      <stop offset="55%" stop-color="#5D1708"/>
+      <stop offset="100%" stop-color="#1A1A22"/>
+    </linearGradient>
+    <linearGradient id="playGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFB4A4"/>
+      <stop offset="100%" stop-color="#F8BD68"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="48" fill="url(#iconBg)"/>
+  <rect x="44" y="28" width="104" height="136" rx="26" fill="#0F0F13" fill-opacity="0.72" stroke="#FFB4A4" stroke-opacity="0.38" stroke-width="3"/>
+  <path d="M80 68 L126 96 L80 124 Z" fill="url(#playGrad)"/>
+</svg>

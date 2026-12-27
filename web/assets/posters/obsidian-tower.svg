@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19111E"/>
+      <stop offset="50%" stop-color="#2D1622"/>
+      <stop offset="100%" stop-color="#0E0D14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#F8BD68" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#FF6B57" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0E0D14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E2A38"/>
+      <stop offset="100%" stop-color="#121018"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0.45" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E0D14" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0E0D14" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+  <!-- Obsidian Skyscraper Silhouette -->
+  <polygon points="210,160 390,110 420,900 180,900" fill="url(#tower)" opacity="0.9"/>
+  <polygon points="90,340 195,300 215,900 70,900" fill="#1B1622" opacity="0.85"/>
+  <polygon points="415,290 520,330 535,900 400,900" fill="#17131E" opacity="0.85"/>
+  <!-- Lit Penthouse Windows -->
+  <g fill="#F8BD68" opacity="0.85">
+    <rect x="245" y="185" width="38" height="8" rx="3"/>
+    <rect x="295" y="176" width="58" height="8" rx="3"/>
+    <rect x="245" y="215" width="70" height="6" rx="3" opacity="0.6"/>
+    <rect x="330" y="212" width="32" height="6" rx="3" opacity="0.7"/>
+    <rect x="245" y="245" width="44" height="6" rx="3" opacity="0.5"/>
+    <rect x="305" y="245" width="48" height="6" rx="3" opacity="0.8"/>
+  </g>
+  <!-- Golden Locket Emblem -->
+  <circle cx="300" cy="405" r="78" fill="none" stroke="#F8BD68" stroke-width="5" opacity="0.85"/>
+  <circle cx="300" cy="405" r="62" fill="#2A1822" stroke="#FFB4A4" stroke-width="2" opacity="0.85"/>
+  <path d="M300 368 L322 405 L300 442 L278 405 Z" fill="#F8BD68"/>
+  <rect width="600" height="900" fill="url(#fade)"/>
+  <rect x="44" y="48" width="150" height="36" rx="18" fill="#8A2916"/>
+  <text x="119" y="71" text-anchor="middle" fill="#FFDBD2" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Billionaire</text>
+  <text x="48" y="710" fill="#F8BD68" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">REDRAMA ORIGINAL</text>
+  <text x="48" y="766" fill="#F5F1FA" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800">The Secret Heir of</text>
+  <text x="48" y="818" fill="#FFB4A4" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800">Obsidian Tower</text>
+  <text x="48" y="858" fill="#C8C3D2" font-family="system-ui, -apple-system, sans-serif" font-size="18">4 Episodes • Secret Identity • Revenge</text>
+</svg>

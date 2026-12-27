@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0F13" />
+    <title>Download Android App — ReDrama</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450..600,0..1,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/m3.css" />
+    <style>
+      .download-hero {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 28px;
+        align-items: center;
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xxl);
+        padding: 32px;
+        margin-bottom: 24px;
+      }
+      .app-icon-lg {
+        width: 112px;
+        height: 112px;
+        border-radius: 28px;
+      }
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .meta-tile {
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xl);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .meta-label {
+        font-size: 12px;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .meta-value {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .step-card {
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xl);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .step-num {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .checksum-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--md-sys-color-surface-container-low);
+        border-radius: var(--md-sys-shape-corner-lg);
+        padding: 12px 16px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      @media (max-width: 800px) {
+        .download-hero {
+          grid-template-columns: 1fr;
+          padding: 22px;
+        }
+        .steps-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mobile-topbar" id="mobile-topbar"></header>
+    <div class="app-shell">
+      <aside class="sidebar" id="app-sidebar"></aside>
+      <main class="main-content" style="max-width: 1040px">
+        <section class="download-hero">
+          <img class="app-icon-lg" src="/assets/icon.svg" alt="ReDrama Android icon" />
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div class="chip-row">
+              <span class="badge badge-primary">Material You • Android</span>
+              <span class="badge badge-secondary tabular" id="version-badge">v1.0.0</span>
+            </div>
+            <h1 style="margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 800; line-height: 1.15">
+              Download <span data-app-name>ReDrama</span> for Android
+            </h1>
+            <p style="margin: 0; color: var(--md-sys-color-on-surface-variant); max-width: 60ch">
+              Native Kotlin &amp; Jetpack Compose experience with Media3 ExoPlayer, instant vertical
+              episode swiping, next-episode preloading, and synced watch progress.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; align-items: center">
+              <a id="download-apk-btn" class="btn btn-filled btn-lg" href="/api/download/apk">
+                <span class="ms">download</span>
+                Download Android App (.apk)
+              </a>
+              <span id="availability-note" style="font-size: 13px; color: var(--md-sys-color-on-surface-variant)"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="meta-grid" aria-label="APK release details">
+          <div class="meta-tile">
+            <span class="meta-label">Version</span>
+            <span class="meta-value tabular" id="meta-version">1.0.0</span>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label">APK File Size</span>
+            <span class="meta-value tabular" id="meta-size">Checking...</span>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label">Total Downloads</span>
+            <span class="meta-value tabular" id="meta-downloads">0</span>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label">Requirement</span>
+            <span class="meta-value" id="meta-min-android" style="font-size: 15px">Android 8.0+</span>
+          </div>
+        </section>
+
+        <section class="surface-card" style="margin-bottom: 24px">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px">
+            <strong style="font-size: 14px">SHA-256 Verification Checksum</strong>
+            <span id="release-date" class="tabular" style="font-size: 12px; color: var(--md-sys-color-on-surface-variant)"></span>
+          </div>
+          <div class="checksum-box">
+            <span id="meta-sha256">Pending APK upload / GitHub Actions release</span>
+            <button type="button" class="btn btn-surface btn-sm" id="copy-sha-btn">Copy</button>
+          </div>
+        </section>
+
+        <section style="margin-bottom: 28px">
+          <div class="section-header">
+            <h2 class="section-title">Install in 3 simple steps</h2>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num tabular">1</span>
+              <h3 style="margin: 0; font-size: 16px">Download APK</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant)">
+                Tap the Download Android App (.apk) button above to save the signed installer package to your device.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num tabular">2</span>
+              <h3 style="margin: 0; font-size: 16px">Allow Unknown Sources</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant)">
+                When Android prompts you, open Settings and toggle <strong>Allow from this source</strong> for your browser.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num tabular">3</span>
+              <h3 style="margin: 0; font-size: 16px">Tap Install</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant)">
+                Tap Install and launch the app. In Settings, confirm the API server URL points to this site.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface-card">
+          <h2 style="margin: 0 0 12px; font-size: 18px">What's new in this release</h2>
+          <ul id="changelog-list" style="margin: 0; padding-left: 20px; color: var(--md-sys-color-on-surface-variant); display: flex; flex-direction: column; gap: 6px"></ul>
+        </section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+
+    <script type="module">
+      import {
+        apiFetch,
+        formatBytes,
+        mountShell,
+        showSnackbar,
+      } from '/assets/app.js';
+
+      mountShell('download');
+
+      async function loadRelease() {
+        try {
+          const info = await apiFetch('/api/app/version');
+          document.getElementById('version-badge').textContent = `v${info.version}`;
+          document.getElementById('meta-version').textContent = `v${info.version} (Build ${info.versionCode})`;
+          document.getElementById('meta-size').textContent =
+            info.sizeBytes > 0 ? formatBytes(info.sizeBytes) : info.source === 'external' ? 'Hosted on GitHub Releases' : 'Pending first build';
+          document.getElementById('meta-downloads').textContent = String(info.downloads || 0);
+          document.getElementById('meta-min-android').textContent = info.minAndroid || 'Android 8.0+';
+          document.getElementById('release-date').textContent = `Released ${info.releaseDate || ''}`;
+
+          const shaEl = document.getElementById('meta-sha256');
+          shaEl.textContent = info.sha256 || 'Generated automatically when app-release.apk is built or uploaded';
+
+          const dlBtn = document.getElementById('download-apk-btn');
+          const noteEl = document.getElementById('availability-note');
+          if (!info.available) {
+            noteEl.textContent =
+              'APK not uploaded yet — trigger the GitHub Actions workflow or upload via Studio.';
+            dlBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              showSnackbar('Build the APK via GitHub Actions or upload it in Studio first.');
+            });
+          } else {
+            noteEl.textContent = `Ready • ${info.downloadFileName}`;
+            dlBtn.addEventListener('click', () => {
+              setTimeout(() => {
+                apiFetch('/api/app/version')
+                  .then((updated) => {
+                    document.getElementById('meta-downloads').textContent = String(updated.downloads || 0);
+                  })
+                  .catch(() => {});
+              }, 1200);
+            });
+          }
+
+          const list = document.getElementById('changelog-list');
+          list.innerHTML = '';
+          for (const line of info.changelog || []) {
+            const li = document.createElement('li');
+            li.textContent = line;
+            list.appendChild(li);
+          }
+
+          document.getElementById('copy-sha-btn').addEventListener('click', async () => {
+            if (!info.sha256) {
+              showSnackbar('No checksum available yet');
+              return;
+            }
+            await navigator.clipboard?.writeText(info.sha256).catch(() => {});
+            showSnackbar('SHA-256 checksum copied');
+          });
+        } catch (err) {
+          showSnackbar(err.message);
+        }
+      }
+
+      loadRelease();
+    </script>
+  </body>
+</html>

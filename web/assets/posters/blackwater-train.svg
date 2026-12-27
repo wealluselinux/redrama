@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11191D"/>
+      <stop offset="50%" stop-color="#1E2B32"/>
+      <stop offset="100%" stop-color="#0D1014"/>
+    </linearGradient>
+    <radialGradient id="glow4" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#F8BD68" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#5A8C96" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D1014" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade4" x1="0" y1="0.48" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D1014" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0D1014" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg4)"/>
+  <rect width="600" height="900" fill="url(#glow4)"/>
+  <!-- Tunnel Arch & Express Train Lights -->
+  <path d="M120 620 L120 340 A180 180 0 0 1 480 340 L480 620" fill="none" stroke="#85B3BC" stroke-width="6" opacity="0.45"/>
+  <rect x="200" y="290" width="200" height="250" rx="34" fill="#172026" stroke="#85B3BC" stroke-width="3"/>
+  <rect x="226" y="324" width="148" height="72" rx="14" fill="#253640"/>
+  <circle cx="244" cy="466" r="24" fill="#F8BD68"/>
+  <circle cx="356" cy="466" r="24" fill="#F8BD68"/>
+  <line x1="210" y1="555" x2="110" y2="740" stroke="#85B3BC" stroke-width="5" opacity="0.45"/>
+  <line x1="390" y1="555" x2="490" y2="740" stroke="#85B3BC" stroke-width="5" opacity="0.45"/>
+  <rect width="600" height="900" fill="url(#fade4)"/>
+  <rect x="44" y="48" width="120" height="36" rx="18" fill="#2A4248"/>
+  <text x="104" y="71" text-anchor="middle" fill="#CBEFF5" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Thriller</text>
+  <text x="48" y="712" fill="#F8BD68" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">11:59 PM EXPRESS</text>
+  <text x="48" y="772" fill="#F5F1FA" font-family="system-ui, -apple-system, sans-serif" font-size="46" font-weight="800">Last Train to</text>
+  <text x="48" y="826" fill="#FFB4A4" font-family="system-ui, -apple-system, sans-serif" font-size="46" font-weight="800">Blackwater</text>
+  <text x="48" y="864" fill="#C8C3D2" font-family="system-ui, -apple-system, sans-serif" font-size="18">4 Episodes • Mystery • Locked Room</text>
+</svg>

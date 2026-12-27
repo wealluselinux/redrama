@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apkFile": "app-release.apk",
+  "releaseDate": "2026-12-27",
+  "minAndroid": "Android 8.0 (API 26)",
+  "sizeBytes": 0,
+  "sha256": "",
+  "externalUrl": "",
+  "changelog": [
+    "Initial ReDrama native Android release with Material Design 3 dark theme & Material You support",
+    "Full-screen VerticalPager Media3 ExoPlayer with next-episode preloading and 3-second cliffhanger countdown",
+    "Synced watch progress, watchlist bookmarks, likes, and in-app update checker"
+  ]
+}

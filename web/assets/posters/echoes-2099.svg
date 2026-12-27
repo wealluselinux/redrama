@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1624"/>
+      <stop offset="50%" stop-color="#191632"/>
+      <stop offset="100%" stop-color="#0B0C14"/>
+    </linearGradient>
+    <radialGradient id="glow2" cx="35%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#70D6FF" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#E5B8DA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B0C14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade2" x1="0" y1="0.48" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0C14" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0C14" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg2)"/>
+  <rect width="600" height="900" fill="url(#glow2)"/>
+  <!-- Concentric Time-Loop Rings -->
+  <g fill="none" stroke-linecap="round">
+    <circle cx="300" cy="360" r="190" stroke="#70D6FF" stroke-width="2" stroke-dasharray="14 10" opacity="0.45"/>
+    <circle cx="300" cy="360" r="142" stroke="#E5B8DA" stroke-width="4" stroke-dasharray="90 30" opacity="0.75"/>
+    <circle cx="300" cy="360" r="95" stroke="#FFB4A4" stroke-width="6" stroke-dasharray="45 18" opacity="0.9"/>
+    <circle cx="300" cy="360" r="40" fill="#162238" stroke="#70D6FF" stroke-width="3"/>
+  </g>
+  <text x="300" y="374" text-anchor="middle" fill="#F2EFF7" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800">2099</text>
+  <!-- Horizon Grid Lines -->
+  <g stroke="#70D6FF" stroke-opacity="0.16" stroke-width="1.5">
+    <line x1="0" y1="590" x2="600" y2="590"/>
+    <line x1="0" y1="635" x2="600" y2="635"/>
+    <line x1="150" y1="540" x2="30" y2="750"/>
+    <line x1="300" y1="540" x2="300" y2="750"/>
+    <line x1="450" y1="540" x2="570" y2="750"/>
+  </g>
+  <rect width="600" height="900" fill="url(#fade2)"/>
+  <rect x="44" y="48" width="112" height="36" rx="18" fill="#2A3E5C"/>
+  <text x="100" y="71" text-anchor="middle" fill="#D2ECFF" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Sci-Fi</text>
+  <text x="48" y="712" fill="#70D6FF" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">NEO-SEOUL • 60 SECONDS LEFT</text>
+  <text x="48" y="778" fill="#F5F1FA" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800">Echoes of 2099</text>
+  <text x="48" y="832" fill="#C8C3D2" font-family="system-ui, -apple-system, sans-serif" font-size="18">4 Episodes • Time Loop • Cyberpunk</text>
+</svg>

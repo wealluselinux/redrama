@@ -1,0 +1,90 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Default Render Backend URL baked into APK'
+        required: false
+        default: 'https://your-app.onrender.com'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug & Release APKs
+        env:
+          REDRAMA_API_URL: ${{ github.event.inputs.api_url || vars.REDRAMA_API_URL || 'https://your-app.onrender.com' }}
+        run: gradle assembleDebug assembleRelease --no-daemon
+
+      - name: Compute APK metadata & SHA-256
+        id: meta
+        run: |
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          SHA_DEBUG=$(sha256sum "$DEBUG_APK" | awk '{print $1}')
+          SHA_RELEASE=$(sha256sum "$RELEASE_APK" | awk '{print $1}')
+          SIZE_RELEASE=$(stat -c%s "$RELEASE_APK")
+          echo "sha_debug=$SHA_DEBUG" >> "$GITHUB_OUTPUT"
+          echo "sha_release=$SHA_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "size_release=$SIZE_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "Release APK size: $SIZE_RELEASE bytes | SHA-256: $SHA_RELEASE"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redrama-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redrama-android-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## ReDrama Android APK (${{ github.ref_name }})
+            - **Release APK Size:** `${{ steps.meta.outputs.size_release }}` bytes
+            - **Release SHA-256:** `${{ steps.meta.outputs.sha_release }}`
+            - **Debug SHA-256:** `${{ steps.meta.outputs.sha_debug }}`
+
+            Tip: Set `APK_DOWNLOAD_URL` on Render to the `app-release.apk` asset URL below so `/api/download/apk` redirects seamlessly.
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk

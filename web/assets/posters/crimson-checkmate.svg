@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#280D16"/>
+      <stop offset="50%" stop-color="#43121E"/>
+      <stop offset="100%" stop-color="#100C12"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="52%" cy="34%" r="54%">
+      <stop offset="0%" stop-color="#FF6B57" stop-opacity="0.5"/>
+      <stop offset="60%" stop-color="#F8BD68" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#100C12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade3" x1="0" y1="0.48" x2="0" y2="1">
+      <stop offset="0%" stop-color="#100C12" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#100C12" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg3)"/>
+  <rect width="600" height="900" fill="url(#glow3)"/>
+  <!-- Chessboard Motif -->
+  <g opacity="0.18" fill="#FFB4A4">
+    <rect x="90" y="180" width="84" height="84" rx="10"/>
+    <rect x="258" y="180" width="84" height="84" rx="10"/>
+    <rect x="426" y="180" width="84" height="84" rx="10"/>
+    <rect x="174" y="264" width="84" height="84" rx="10"/>
+    <rect x="342" y="264" width="84" height="84" rx="10"/>
+    <rect x="90" y="348" width="84" height="84" rx="10"/>
+    <rect x="258" y="348" width="84" height="84" rx="10"/>
+    <rect x="426" y="348" width="84" height="84" rx="10"/>
+  </g>
+  <!-- Stylized Queen Crown -->
+  <path d="M210 470 L185 300 L255 370 L300 260 L345 370 L415 300 L390 470 Z" fill="#FFB4A4" opacity="0.92"/>
+  <rect x="200" y="484" width="200" height="24" rx="12" fill="#F8BD68"/>
+  <circle cx="300" cy="242" r="14" fill="#F8BD68"/>
+  <rect width="600" height="900" fill="url(#fade3)"/>
+  <rect x="44" y="48" width="128" height="36" rx="18" fill="#8A2916"/>
+  <text x="108" y="71" text-anchor="middle" fill="#FFDBD2" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Revenge</text>
+  <text x="48" y="712" fill="#FFB4A4" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">HIGH SOCIETY THRILLER</text>
+  <text x="48" y="772" fill="#F5F1FA" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="800">Crimson</text>
+  <text x="48" y="826" fill="#F8BD68" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="800">Checkmate</text>
+  <text x="48" y="864" fill="#C8C3D2" font-family="system-ui, -apple-system, sans-serif" font-size="18">4 Episodes • Mind Games • Drama</text>
+</svg>

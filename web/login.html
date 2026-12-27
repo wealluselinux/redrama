@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0F13" />
+    <title>Access Gate — ReDrama</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450..600,0..1,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/m3.css" />
+    <style>
+      .gate-page {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 180, 164, 0.12), transparent 42%),
+          radial-gradient(circle at 80% 85%, rgba(248, 189, 104, 0.08), transparent 45%),
+          var(--md-sys-color-surface);
+      }
+
+      .gate-card {
+        width: min(460px, 100%);
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xxl);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .gate-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .gate-brand img {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+      }
+
+      .segmented-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 5px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .seg-btn {
+        min-height: 44px;
+        border: none;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .seg-btn.active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
+      .code-input {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .owner-setup-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: var(--md-sys-shape-corner-lg);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .error-banner {
+        padding: 12px 14px;
+        border-radius: var(--md-sys-shape-corner-md);
+        background: var(--md-sys-color-error-container);
+        color: var(--md-sys-color-on-error-container);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .gate-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+        font-size: 13px;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      @media (max-width: 520px) {
+        .gate-card {
+          padding: 24px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="gate-page">
+      <section class="gate-card" aria-labelledby="gate-heading">
+        <div class="gate-brand">
+          <img src="/assets/icon.svg" alt="ReDrama icon" />
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <h1 id="gate-heading" data-app-name style="margin: 0; font-size: 24px; font-weight: 800">ReDrama</h1>
+              <span class="badge badge-primary">Invite only</span>
+            </div>
+            <p style="margin: 2px 0 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant)">
+              Sign in or redeem a one-time invite code to watch.
+            </p>
+          </div>
+        </div>
+
+        <div class="segmented-toggle" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="seg-btn active" data-mode="login" role="tab" aria-selected="true">
+            Sign in
+          </button>
+          <button type="button" class="seg-btn" data-mode="register" role="tab" aria-selected="false">
+            Create account
+          </button>
+        </div>
+
+        <form id="gate-form" style="display: flex; flex-direction: column; gap: 14px">
+          <div class="field" id="username-wrap" hidden>
+            <label for="gate-username">Username</label>
+            <input
+              id="gate-username"
+              name="username"
+              autocomplete="username"
+              minlength="3"
+              maxlength="32"
+              placeholder="Choose a display name"
+            />
+          </div>
+
+          <div class="field">
+            <label for="gate-email" id="email-label">Email or username</label>
+            <input
+              id="gate-email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            />
+          </div>
+
+          <div class="field">
+            <label for="gate-password">Password</label>
+            <input
+              id="gate-password"
+              name="password"
+              type="password"
+              required
+              minlength="6"
+              autocomplete="current-password"
+              placeholder="Minimum 6 characters"
+            />
+          </div>
+
+          <div id="owner-setup-badge" class="owner-setup-badge" hidden>
+            <span class="ms filled">verified_user</span>
+            <span>Owner setup — no access code required</span>
+          </div>
+
+          <div class="field" id="code-wrap" hidden>
+            <label for="gate-code">Access code</label>
+            <input
+              id="gate-code"
+              name="access_code"
+              class="code-input"
+              autocomplete="off"
+              placeholder="RD-XXXX-XXXX"
+            />
+            <span style="font-size: 12px; color: var(--md-sys-color-on-surface-variant)">
+              One-time invite code required for all new accounts.
+            </span>
+          </div>
+
+          <div id="gate-error" class="error-banner" role="alert" hidden></div>
+
+          <button type="submit" id="gate-submit" class="btn btn-filled btn-lg" style="margin-top: 4px">
+            Sign in
+          </button>
+        </form>
+
+        <div class="gate-footer">
+          <span>Invited on Android?</span>
+          <a href="/download" class="btn btn-tonal btn-sm">
+            <span class="ms" style="font-size: 18px">download</span>
+            Download APK
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        apiFetch,
+        getAuthToken,
+        hydrateBranding,
+        setAuthSession,
+      } from '/assets/app.js';
+
+      hydrateBranding();
+
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get('next') || '/';
+      let mode = window.location.pathname === '/register' ? 'register' : 'login';
+      let isOwnerSetupEligible = false;
+
+      // Redirect already-authenticated users straight into the app
+      if (getAuthToken()) {
+        apiFetch('/api/auth/me')
+          .then((res) => {
+            if (res?.user) {
+              setAuthSession(getAuthToken(), res.user);
+              window.location.replace(nextUrl);
+            }
+          })
+          .catch(() => {
+            setAuthSession(null, null);
+          });
+      }
+
+      const form = document.getElementById('gate-form');
+      const usernameWrap = document.getElementById('username-wrap');
+      const usernameInput = document.getElementById('gate-username');
+      const emailLabel = document.getElementById('email-label');
+      const emailInput = document.getElementById('gate-email');
+      const passwordInput = document.getElementById('gate-password');
+      const codeWrap = document.getElementById('code-wrap');
+      const codeInput = document.getElementById('gate-code');
+      const ownerBadge = document.getElementById('owner-setup-badge');
+      const errorBox = document.getElementById('gate-error');
+      const submitBtn = document.getElementById('gate-submit');
+
+      function updateUI() {
+        const isReg = mode === 'register';
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.mode === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        usernameWrap.hidden = !isReg;
+        usernameInput.required = isReg;
+        emailLabel.textContent = isReg ? 'Email address' : 'Email or username';
+        emailInput.type = isReg ? 'email' : 'text';
+        passwordInput.autocomplete = isReg ? 'new-password' : 'current-password';
+        submitBtn.textContent = isReg ? 'Create account' : 'Sign in';
+
+        if (!isReg) {
+          ownerBadge.hidden = true;
+          codeWrap.hidden = true;
+          codeInput.required = false;
+          codeInput.disabled = false;
+        } else if (isOwnerSetupEligible) {
+          ownerBadge.hidden = false;
+          codeWrap.hidden = true;
+          codeInput.required = false;
+          codeInput.disabled = true;
+        } else {
+          ownerBadge.hidden = true;
+          codeWrap.hidden = false;
+          codeInput.required = true;
+          codeInput.disabled = false;
+        }
+      }
+
+      let emailTimer;
+      async function checkOwnerSetupEligibility() {
+        if (mode !== 'register') return;
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+          isOwnerSetupEligible = false;
+          updateUI();
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/auth/check-email', {
+            method: 'POST',
+            body: JSON.stringify({ email }),
+          });
+          isOwnerSetupEligible = Boolean(res.isOwnerSetup);
+        } catch {
+          isOwnerSetupEligible = false;
+        }
+        updateUI();
+      }
+
+      emailInput.addEventListener('input', () => {
+        clearTimeout(emailTimer);
+        emailTimer = setTimeout(checkOwnerSetupEligibility, 180);
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          errorBox.hidden = true;
+          updateUI();
+          if (mode === 'register') checkOwnerSetupEligibility();
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.hidden = true;
+        submitBtn.disabled = true;
+
+        try {
+          const isReg = mode === 'register';
+          const payload = isReg
+            ? {
+                username: usernameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: passwordInput.value,
+                ...(isOwnerSetupEligible
+                  ? {}
+                  : { access_code: codeInput.value.trim().toUpperCase() }),
+              }
+            : {
+                identifier: emailInput.value.trim(),
+                password: passwordInput.value,
+              };
+
+          const data = await apiFetch(
+            isReg ? '/api/auth/register' : '/api/auth/login',
+            { method: 'POST', body: JSON.stringify(payload) }
+          );
+
+          setAuthSession(data.token, data.user);
+          const safeNext =
+            nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : '/';
+          window.location.replace(safeNext);
+        } catch (err) {
+          errorBox.textContent = err.message;
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      updateUI();
+    </script>
+  </body>
+</html>

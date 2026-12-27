@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0F13" />
+    <title>Series — ReDrama</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450..600,0..1,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/m3.css" />
+    <style>
+      .series-hero {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 28px;
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xxl);
+        padding: 28px;
+        margin-bottom: 28px;
+      }
+      .series-cover {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: var(--md-sys-shape-corner-xl);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .episode-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 14px;
+      }
+      .episode-tile {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: var(--md-sys-color-surface-container);
+        border-radius: var(--md-sys-shape-corner-xl);
+        padding: 16px;
+        transition:
+          background-color 180ms ease,
+          transform 200ms var(--md-sys-motion-spring-spatial);
+      }
+      .episode-tile:hover {
+        background: var(--md-sys-color-surface-container-high);
+        transform: translateY(-2px);
+      }
+      .episode-tile.current {
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
+      .episode-tile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      @media (max-width: 760px) {
+        .series-hero {
+          grid-template-columns: 1fr;
+          padding: 20px;
+        }
+        .series-cover {
+          max-width: 190px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mobile-topbar" id="mobile-topbar"></header>
+    <div class="app-shell">
+      <aside class="sidebar" id="app-sidebar"></aside>
+      <main class="main-content">
+        <div style="margin-bottom: 18px">
+          <a href="/" class="btn btn-surface btn-sm">
+            <span class="ms" style="font-size: 18px">arrow_back</span>
+            Back to discover
+          </a>
+        </div>
+
+        <section id="series-hero" class="series-hero" hidden>
+          <img id="series-cover" class="series-cover" src="" alt="" />
+          <div style="display: flex; flex-direction: column; gap: 14px; justify-content: center">
+            <div class="chip-row" id="series-tags"></div>
+            <h1 id="series-title" style="margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 800; line-height: 1.15"></h1>
+            <p id="series-stats" class="tabular" style="margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 14px"></p>
+            <p id="series-desc" style="margin: 0; color: var(--md-sys-color-on-surface-variant); max-width: 64ch"></p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+              <a id="play-cta" class="btn btn-filled btn-lg" href="/watch">
+                <span class="ms filled">play_arrow</span>
+                Watch Episode 1
+              </a>
+              <button type="button" id="bookmark-btn" class="btn btn-surface btn-lg">
+                <span class="ms">bookmark</span>
+                Save to watchlist
+              </button>
+              <button type="button" id="share-btn" class="btn btn-outlined btn-lg">
+                <span class="ms">share</span>
+                Share
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="episodes-section" hidden>
+          <div class="section-header">
+            <h2 class="section-title">Episodes</h2>
+            <span id="episodes-count" class="badge tabular"></span>
+          </div>
+          <div id="episode-grid" class="episode-grid"></div>
+        </section>
+
+        <div id="series-error" class="surface-card" style="text-align: center; padding: 48px" hidden>
+          <h2>Series not found</h2>
+          <a href="/" class="btn btn-filled" style="margin-top: 12px">Return home</a>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+
+    <script type="module">
+      import {
+        apiFetch,
+        formatDuration,
+        formatViews,
+        mountShell,
+        requireWebAuth,
+        showSnackbar,
+      } from '/assets/app.js';
+
+      const authedUser = await requireWebAuth();
+      if (!authedUser) {
+        throw new Error('Redirecting to access gate');
+      }
+
+      mountShell('home');
+
+      const params = new URLSearchParams(window.location.search);
+      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      const slug = params.get('slug') || (pathParts[0] === 'series' && pathParts[1]) || '';
+
+      async function loadSeries() {
+        if (!slug) {
+          document.getElementById('series-error').hidden = false;
+          return;
+        }
+        try {
+          const data = await apiFetch(`/api/series/${encodeURIComponent(slug)}`);
+          const { series, episodes } = data;
+          document.title = `${series.title} — ReDrama`;
+
+          document.getElementById('series-hero').hidden = false;
+          document.getElementById('episodes-section').hidden = false;
+          document.getElementById('series-cover').src = series.cover_url;
+          document.getElementById('series-cover').alt = series.title;
+          document.getElementById('series-title').textContent = series.title;
+          document.getElementById('series-desc').textContent = series.description;
+          document.getElementById('series-stats').textContent =
+            `${series.genre} • ${episodes.length} episodes • ${formatViews(series.views)} views`;
+          document.getElementById('episodes-count').textContent = `${episodes.length} episodes`;
+
+          const tagsEl = document.getElementById('series-tags');
+          tagsEl.innerHTML = '';
+          const genreBadge = document.createElement('span');
+          genreBadge.className = 'badge badge-primary';
+          genreBadge.textContent = series.genre;
+          tagsEl.appendChild(genreBadge);
+          for (const tag of series.tags || []) {
+            if (tag === series.genre) continue;
+            const span = document.createElement('span');
+            span.className = 'badge';
+            span.textContent = tag;
+            tagsEl.appendChild(span);
+          }
+
+          const resumeEp = series.progress?.episode_number || 1;
+          const playCta = document.getElementById('play-cta');
+          playCta.href = `/watch?series=${encodeURIComponent(series.slug)}&ep=${resumeEp}`;
+          playCta.innerHTML = `<span class="ms filled">play_arrow</span> ${series.progress ? `Resume Episode ${resumeEp}` : 'Watch Episode 1'}`;
+
+          const bmBtn = document.getElementById('bookmark-btn');
+          const updateBmUI = (saved) => {
+            bmBtn.className = `btn ${saved ? 'btn-secondary-tonal' : 'btn-surface'} btn-lg`;
+            bmBtn.innerHTML = `<span class="ms ${saved ? 'filled' : ''}">bookmark</span> ${saved ? 'In watchlist' : 'Save to watchlist'}`;
+          };
+          updateBmUI(series.bookmarked);
+
+          bmBtn.addEventListener('click', async () => {
+            try {
+              const res = await apiFetch(`/api/bookmarks/${series.id}`, { method: 'POST' });
+              updateBmUI(res.bookmarked);
+              showSnackbar(res.bookmarked ? 'Saved to watchlist' : 'Removed from watchlist');
+            } catch (err) {
+              showSnackbar(err.message);
+            }
+          });
+
+          document.getElementById('share-btn').addEventListener('click', async () => {
+            const url = window.location.href;
+            if (navigator.share) {
+              navigator.share({ title: series.title, url }).catch(() => {});
+            } else {
+              await navigator.clipboard?.writeText(url).catch(() => {});
+              showSnackbar('Series link copied');
+            }
+          });
+
+          const epGrid = document.getElementById('episode-grid');
+          epGrid.innerHTML = '';
+          for (const ep of episodes) {
+            const isCurrent = series.progress?.episode_id === ep.id;
+            const isWatched =
+              series.progress && ep.episode_number < series.progress.episode_number;
+            const tile = document.createElement('a');
+            tile.className = `episode-tile ${isCurrent ? 'current' : ''}`;
+            tile.href = `/watch?series=${encodeURIComponent(series.slug)}&ep=${ep.episode_number}`;
+            tile.innerHTML = `
+              <div class="episode-tile-top">
+                <span class="badge ${isCurrent ? 'badge-secondary' : ''} tabular">Ep ${ep.episode_number}</span>
+                <span class="tabular" style="font-size:12px;opacity:0.85">${formatDuration(ep.duration_seconds)}</span>
+              </div>
+              <strong style="font-size:15px;line-height:1.3"></strong>
+              <div class="tabular" style="display:flex;align-items:center;justify-content:space-between;font-size:12px;opacity:0.8">
+                <span class="ep-views"></span>
+                <span>${isCurrent ? 'Resume' : isWatched ? 'Watched' : 'Play'}</span>
+              </div>
+            `;
+            tile.querySelector('strong').textContent = ep.title;
+            tile.querySelector('.ep-views').textContent = `${formatViews(ep.views)} views`;
+            epGrid.appendChild(tile);
+          }
+        } catch {
+          document.getElementById('series-error').hidden = false;
+        }
+      }
+
+      loadSeries();
+    </script>
+  </body>
+</html>

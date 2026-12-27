@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0F13" />
+    <title>Watch — ReDrama</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450..600,0..1,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/m3.css" />
+    <style>
+      body.watch-page {
+        overflow: hidden;
+      }
+
+      .watch-shell {
+        display: flex;
+        height: 100dvh;
+      }
+
+      .watch-main {
+        margin-left: var(--sidebar-width);
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 370px;
+        height: 100dvh;
+        min-width: 0;
+        background: var(--md-sys-color-surface);
+      }
+
+      /* Vertical Scroll-Snap Feed Stage */
+      .feed-stage {
+        position: relative;
+        height: 100dvh;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        background: var(--md-sys-color-surface-container-lowest);
+        scrollbar-width: none;
+      }
+
+      .feed-stage::-webkit-scrollbar {
+        display: none;
+      }
+
+      .reel-slide {
+        position: relative;
+        height: 100dvh;
+        width: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 24px;
+      }
+
+      .player-frame {
+        position: relative;
+        height: min(calc(100dvh - 36px), 860px);
+        aspect-ratio: 9 / 16;
+        max-width: 100%;
+        border-radius: var(--md-sys-shape-corner-xxl);
+        overflow: hidden;
+        background: #0b0b10;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .player-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        cursor: pointer;
+        background: #0b0b10;
+      }
+
+      .player-gradient-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 96px;
+        background: linear-gradient(to bottom, rgba(10, 10, 14, 0.72), transparent);
+        pointer-events: none;
+      }
+
+      .player-gradient-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 220px;
+        background: linear-gradient(to top, rgba(10, 10, 14, 0.92), rgba(10, 10, 14, 0.45) 55%, transparent);
+        pointer-events: none;
+      }
+
+      .player-top-bar {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        z-index: 5;
+      }
+
+      .ep-pill {
+        background: rgba(26, 26, 34, 0.82);
+        color: var(--md-sys-color-on-surface);
+        padding: 6px 14px;
+        border-radius: var(--md-sys-shape-corner-full);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .center-pause-indicator {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.85);
+        width: 72px;
+        height: 72px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: rgba(15, 15, 19, 0.72);
+        color: var(--md-sys-color-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 220ms var(--md-sys-motion-spring-spatial);
+        z-index: 6;
+      }
+
+      .center-pause-indicator.visible {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .heart-burst {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        font-size: 86px;
+        color: var(--md-sys-color-coral-vibrant);
+        pointer-events: none;
+        z-index: 7;
+        opacity: 0;
+      }
+
+      .heart-burst.pop {
+        animation: heartPop 680ms var(--md-sys-motion-spring-spatial) forwards;
+      }
+
+      @keyframes heartPop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.2);
+        }
+        35% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.15);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -65%) scale(1.4);
+        }
+      }
+
+      /* Floating Right-Side Action Rail */
+      .reel-actions {
+        position: absolute;
+        right: 12px;
+        bottom: 92px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        z-index: 8;
+      }
+
+      .reel-action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: transparent;
+        border: none;
+        color: var(--md-sys-color-on-surface);
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .reel-action-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: rgba(26, 26, 34, 0.84);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 180ms var(--md-sys-motion-spring-spatial),
+          background-color 180ms ease;
+      }
+
+      .reel-action-btn:hover .reel-action-circle {
+        transform: scale(1.06);
+      }
+
+      .reel-action-btn.active .reel-action-circle {
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
+
+      .reel-action-count {
+        font-size: 12px;
+        font-weight: 600;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      }
+
+      /* Bottom Metadata Overlay + Scrubber */
+      .reel-overlay {
+        position: absolute;
+        left: 16px;
+        right: 76px;
+        bottom: 34px;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .reel-series-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .reel-ep-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--md-sys-color-primary);
+      }
+
+      .reel-synopsis {
+        margin: 0;
+        font-size: 12px;
+        color: rgba(242, 239, 247, 0.86);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .reel-scrubber-wrap {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 10px;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .reel-scrubber {
+        flex: 1;
+        height: 6px;
+        cursor: pointer;
+        accent-color: var(--md-sys-color-primary);
+      }
+
+      .reel-time {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--md-sys-color-on-surface);
+        min-width: 72px;
+        text-align: right;
+      }
+
+      /* Cliffhanger Auto-Advance Overlay */
+      .next-countdown {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 15, 19, 0.84);
+        z-index: 12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        gap: 14px;
+      }
+
+      .next-countdown[hidden] {
+        display: none;
+      }
+
+      .countdown-ring {
+        width: 74px;
+        height: 74px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        font-size: 32px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Desktop Theater Side Drawer */
+      .theater-drawer {
+        background: var(--md-sys-color-surface-container-low);
+        padding: 24px 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        border-left: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .drawer-series-header {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+
+      .drawer-poster {
+        width: 74px;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: var(--md-sys-shape-corner-md);
+        flex-shrink: 0;
+      }
+
+      .drawer-ep-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .drawer-ep-btn {
+        min-height: 44px;
+        border-radius: var(--md-sys-shape-corner-md);
+        border: none;
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-radius 200ms var(--md-sys-motion-spring-spatial);
+      }
+
+      .drawer-ep-btn:hover {
+        background: var(--md-sys-color-surface-container-high);
+      }
+
+      .drawer-ep-btn.active {
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        border-radius: var(--md-sys-shape-corner-full);
+      }
+
+      .desktop-nav-controls {
+        position: fixed;
+        right: 392px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 20;
+      }
+
+      @media (max-width: 1120px) {
+        .watch-main {
+          grid-template-columns: 1fr;
+        }
+        .theater-drawer,
+        .desktop-nav-controls {
+          display: none;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .watch-main {
+          margin-left: 0;
+          height: calc(100dvh - var(--bottom-nav-height));
+        }
+        .feed-stage {
+          height: calc(100dvh - var(--bottom-nav-height));
+        }
+        .reel-slide {
+          height: calc(100dvh - var(--bottom-nav-height));
+          padding: 0;
+        }
+        .player-frame {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: auto;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="watch-page">
+    <div class="watch-shell">
+      <aside class="sidebar" id="app-sidebar"></aside>
+
+      <div class="watch-main">
+        <div
+          id="feed-stage"
+          class="feed-stage"
+          tabindex="0"
+          role="region"
+          aria-label="Vertical microdrama feed"
+        ></div>
+
+        <!-- Desktop Prev/Next Quick Buttons -->
+        <div class="desktop-nav-controls">
+          <button type="button" class="icon-btn" id="prev-slide-btn" aria-label="Previous episode">
+            <span class="ms">keyboard_arrow_up</span>
+          </button>
+          <button type="button" class="icon-btn" id="next-slide-btn" aria-label="Next episode">
+            <span class="ms">keyboard_arrow_down</span>
+          </button>
+        </div>
+
+        <!-- Desktop Series Info & Episode Drawer -->
+        <aside class="theater-drawer" id="theater-drawer" aria-label="Series details and episodes">
+          <div class="drawer-series-header">
+            <img id="drawer-poster" class="drawer-poster" src="/assets/posters/obsidian-tower.svg" alt="" />
+            <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span id="drawer-genre" class="badge badge-primary" style="width: fit-content">Drama</span>
+              <h1 id="drawer-title" style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25">Loading...</h1>
+              <a id="drawer-series-link" href="/" style="font-size: 13px; color: var(--md-sys-color-primary); font-weight: 600">
+                View full series page →
+              </a>
+            </div>
+          </div>
+
+          <p id="drawer-desc" style="margin: 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant)"></p>
+
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <strong style="font-size: 14px">Episodes</strong>
+            <span id="drawer-ep-summary" class="tabular" style="font-size: 12px; color: var(--md-sys-color-on-surface-variant)"></span>
+          </div>
+          <div id="drawer-ep-grid" class="drawer-ep-grid"></div>
+
+          <div style="margin-top: auto; padding-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 12px; color: var(--md-sys-color-on-surface-variant)">
+            Shortcuts: <strong>Space</strong> play/pause • <strong>↑/↓</strong> switch episode • <strong>M</strong> mute
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Mobile Episodes Bottom-Sheet Modal Dialog -->
+    <dialog id="episodes-dialog" class="m3-dialog" closedby="any" aria-labelledby="ep-dialog-title">
+      <div class="dialog-head">
+        <h1 id="ep-dialog-title">Episodes</h1>
+        <button type="button" class="icon-btn" id="close-ep-dialog" aria-label="Close">
+          <span class="ms">close</span>
+        </button>
+      </div>
+      <p id="ep-dialog-series" style="margin: 0 0 14px; color: var(--md-sys-color-on-surface-variant); font-size: 14px"></p>
+      <div id="ep-dialog-grid" class="drawer-ep-grid"></div>
+    </dialog>
+
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+
+    <script type="module">
+      import {
+        apiFetch,
+        enableDialogLightDismiss,
+        formatDuration,
+        formatViews,
+        getLocalProgressMap,
+        mountShell,
+        persistProgress,
+        requireWebAuth,
+        resolveStreamUrl,
+        showSnackbar,
+      } from '/assets/app.js';
+
+      const authedUser = await requireWebAuth();
+      if (!authedUser) {
+        throw new Error('Redirecting to access gate');
+      }
+
+      mountShell('feed');
+      enableDialogLightDismiss();
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedSeries = params.get('series') || '';
+      const requestedEpNum = Number(params.get('ep')) || 0;
+
+      const stage = document.getElementById('feed-stage');
+      const episodesDialog = document.getElementById('episodes-dialog');
+      document.getElementById('close-ep-dialog').addEventListener('click', () => episodesDialog.close());
+
+      let feedItems = [];
+      let seriesEpisodesCache = new Map();
+      let activeIndex = -1;
+      let isMuted = false;
+      let countdownTimer = null;
+      let lastProgressSave = 0;
+
+      function cancelCountdown(slide) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        if (slide) {
+          const box = slide.querySelector('.next-countdown');
+          if (box) box.hidden = true;
+        }
+      }
+
+      async function loadSeriesEpisodes(slug) {
+        if (seriesEpisodesCache.has(slug)) return seriesEpisodesCache.get(slug);
+        const data = await apiFetch(`/api/series/${encodeURIComponent(slug)}`);
+        seriesEpisodesCache.set(slug, data);
+        return data;
+      }
+
+      async function syncDrawer(item) {
+        document.getElementById('drawer-poster').src = item.series_cover_url || '/assets/posters/obsidian-tower.svg';
+        document.getElementById('drawer-genre').textContent = item.series_genre || 'Drama';
+        document.getElementById('drawer-title').textContent = item.series_title;
+        document.getElementById('drawer-desc').textContent = item.series_description || '';
+        document.getElementById('drawer-series-link').href = `/series?slug=${encodeURIComponent(item.series_slug)}`;
+        document.getElementById('drawer-ep-summary').textContent =
+          `Ep ${item.episode_number} / ${item.total_episodes || '?'}`;
+
+        try {
+          const detail = await loadSeriesEpisodes(item.series_slug);
+          renderEpisodeButtons(document.getElementById('drawer-ep-grid'), detail.series, detail.episodes, item.episode_number);
+          document.getElementById('ep-dialog-series').textContent = detail.series.title;
+          renderEpisodeButtons(document.getElementById('ep-dialog-grid'), detail.series, detail.episodes, item.episode_number, true);
+        } catch {
+          // Ignore transient error
+        }
+      }
+
+      function renderEpisodeButtons(container, series, episodes, currentEpNum, closeDialogOnPick = false) {
+        container.innerHTML = '';
+        for (const ep of episodes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `drawer-ep-btn tabular ${ep.episode_number === currentEpNum ? 'active' : ''}`;
+          btn.textContent = String(ep.episode_number);
+          btn.title = `Ep ${ep.episode_number}: ${ep.title}`;
+          btn.addEventListener('click', () => {
+            if (closeDialogOnPick) episodesDialog.close();
+            const existingIdx = feedItems.findIndex(
+              (f) => f.series_slug === series.slug && f.episode_number === ep.episode_number
+            );
+            if (existingIdx >= 0) {
+              scrollToSlide(existingIdx);
+            } else {
+              window.location.href = `/watch?series=${encodeURIComponent(series.slug)}&ep=${ep.episode_number}`;
+            }
+          });
+          container.appendChild(btn);
+        }
+      }
+
+      function scrollToSlide(index) {
+        const slides = stage.querySelectorAll('.reel-slide');
+        if (index < 0 || index >= slides.length) return;
+        slides[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function activateSlide(index) {
+        if (index === activeIndex || index < 0 || index >= feedItems.length) return;
+        const slides = stage.querySelectorAll('.reel-slide');
+
+        // Pause previous video & cancel countdown
+        if (activeIndex >= 0 && slides[activeIndex]) {
+          const prevVideo = slides[activeIndex].querySelector('video');
+          cancelCountdown(slides[activeIndex]);
+          if (prevVideo && !prevVideo.paused) prevVideo.pause();
+        }
+
+        activeIndex = index;
+        const item = feedItems[index];
+        const slide = slides[index];
+        const video = slide.querySelector('video');
+        const pauseIcon = slide.querySelector('.center-pause-indicator');
+
+        // Preload next slide video metadata
+        if (slides[index + 1]) {
+          const nextVid = slides[index + 1].querySelector('video');
+          if (nextVid && nextVid.preload !== 'auto') nextVid.preload = 'auto';
+        }
+
+        // Resume saved timestamp if matching this episode
+        const localProg = getLocalProgressMap()[String(item.series_id)];
+        if (
+          !video.dataset.resumed &&
+          localProg &&
+          Number(localProg.episode_id) === Number(item.id) &&
+          Number(localProg.position_seconds) > 2
+        ) {
+          video.dataset.resumed = '1';
+          const seekTarget = Number(localProg.position_seconds);
+          const applySeek = () => {
+            if (Number.isFinite(video.duration) && seekTarget < video.duration - 2) {
+              video.currentTime = seekTarget;
+            }
+          };
+          if (video.readyState >= 1) applySeek();
+          else video.addEventListener('loadedmetadata', applySeek, { once: true });
+        }
+
+        video.muted = isMuted;
+        video
+          .play()
+          .then(() => pauseIcon.classList.remove('visible'))
+          .catch(() => {
+            // Browser autoplay policy fallback: mute and retry
+            video.muted = true;
+            isMuted = true;
+            syncMuteButtons();
+            video.play().catch(() => pauseIcon.classList.add('visible'));
+          });
+
+        if (!video.dataset.viewCounted) {
+          video.dataset.viewCounted = '1';
+          apiFetch(`/api/episodes/${item.id}/view`, { method: 'POST' }).catch(() => {});
+        }
+
+        syncDrawer(item);
+      }
+
+      function syncMuteButtons() {
+        stage.querySelectorAll('.mute-btn .ms').forEach((icon) => {
+          icon.textContent = isMuted ? 'volume_off' : 'volume_up';
+        });
+      }
+
+      function buildSlide(item, idx) {
+        const slide = document.createElement('section');
+        slide.className = 'reel-slide';
+        slide.dataset.index = String(idx);
+        slide.setAttribute('aria-label', `${item.series_title} Episode ${item.episode_number}`);
+
+        slide.innerHTML = `
+          <div class="player-frame">
+            <video
+              class="player-video"
+              src="${resolveStreamUrl(item.video_url)}"
+              poster="${item.thumbnail_url || item.series_cover_url}"
+              playsinline
+              preload="${idx <= 1 ? 'auto' : 'metadata'}"
+            ></video>
+            <div class="player-gradient-top"></div>
+            <div class="player-gradient-bottom"></div>
+
+            <div class="player-top-bar">
+              <span class="ep-pill tabular">Ep ${item.episode_number}${item.total_episodes ? ` / ${item.total_episodes}` : ''}</span>
+              <button type="button" class="icon-btn mute-btn" aria-label="Toggle mute" style="width:40px;height:40px;background:rgba(26,26,34,0.8)">
+                <span class="ms">volume_up</span>
+              </button>
+            </div>
+
+            <div class="center-pause-indicator">
+              <span class="ms filled" style="font-size:38px">play_arrow</span>
+            </div>
+
+            <span class="ms filled heart-burst">favorite</span>
+
+            <div class="reel-actions">
+              <button type="button" class="reel-action-btn like-btn ${item.liked ? 'active' : ''}" aria-label="Like episode">
+                <span class="reel-action-circle"><span class="ms ${item.liked ? 'filled' : ''}">favorite</span></span>
+                <span class="reel-action-count tabular">${formatViews(item.like_count)}</span>
+              </button>
+              <button type="button" class="reel-action-btn save-btn ${item.series_bookmarked ? 'active' : ''}" aria-label="Save series">
+                <span class="reel-action-circle"><span class="ms ${item.series_bookmarked ? 'filled' : ''}">bookmark</span></span>
+                <span class="reel-action-count">Save</span>
+              </button>
+              <button type="button" class="reel-action-btn eps-btn" aria-label="Episodes list">
+                <span class="reel-action-circle"><span class="ms">video_library</span></span>
+                <span class="reel-action-count">Eps</span>
+              </button>
+              <button type="button" class="reel-action-btn share-btn" aria-label="Share episode">
+                <span class="reel-action-circle"><span class="ms">share</span></span>
+                <span class="reel-action-count">Share</span>
+              </button>
+            </div>
+
+            <div class="reel-overlay">
+              <a class="reel-series-link" href="/series?slug=${encodeURIComponent(item.series_slug)}"></a>
+              <div class="reel-ep-title"></div>
+              <p class="reel-synopsis"></p>
+            </div>
+
+            <div class="reel-scrubber-wrap">
+              <input class="reel-scrubber" type="range" min="0" max="100" value="0" step="0.2" aria-label="Seek video">
+              <span class="reel-time tabular">0:00 / ${formatDuration(item.duration_seconds)}</span>
+            </div>
+
+            <div class="next-countdown" hidden>
+              <div class="countdown-ring tabular">3</div>
+              <div>
+                <div style="font-size:13px;color:var(--md-sys-color-primary);font-weight:700">Cliffhanger! Up next</div>
+                <strong class="next-ep-label" style="font-size:18px"></strong>
+              </div>
+              <div style="display:flex;gap:10px">
+                <button type="button" class="btn btn-surface btn-sm cancel-next-btn">Replay</button>
+                <button type="button" class="btn btn-filled btn-sm play-next-btn">Watch now</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        slide.querySelector('.reel-series-link').textContent = item.series_title;
+        slide.querySelector('.reel-ep-title').textContent = `Episode ${item.episode_number} • ${item.title}`;
+        slide.querySelector('.reel-synopsis').textContent = item.series_description || '';
+
+        const video = slide.querySelector('video');
+        const pauseIcon = slide.querySelector('.center-pause-indicator');
+        const heartBurst = slide.querySelector('.heart-burst');
+        const scrubber = slide.querySelector('.reel-scrubber');
+        const timeEl = slide.querySelector('.reel-time');
+        const likeBtn = slide.querySelector('.like-btn');
+        const saveBtn = slide.querySelector('.save-btn');
+        const countdownBox = slide.querySelector('.next-countdown');
+        const ring = slide.querySelector('.countdown-ring');
+
+        // Tap to pause/play, double-tap to like
+        let lastTap = 0;
+        let tapTimer = null;
+        video.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            clearTimeout(tapTimer);
+            heartBurst.classList.remove('pop');
+            void heartBurst.offsetWidth;
+            heartBurst.classList.add('pop');
+            if (!likeBtn.classList.contains('active')) likeBtn.click();
+          } else {
+            tapTimer = setTimeout(() => {
+              if (video.paused) {
+                video.play().catch(() => {});
+                pauseIcon.classList.remove('visible');
+              } else {
+                video.pause();
+                pauseIcon.classList.add('visible');
+              }
+            }, 220);
+          }
+          lastTap = now;
+        });
+
+        slide.querySelector('.mute-btn').addEventListener('click', () => {
+          isMuted = !isMuted;
+          video.muted = isMuted;
+          syncMuteButtons();
+        });
+
+        video.addEventListener('timeupdate', () => {
+          if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+          scrubber.value = String((video.currentTime / video.duration) * 100);
+          timeEl.textContent = `${formatDuration(video.currentTime)} / ${formatDuration(video.duration)}`;
+
+          const now = Date.now();
+          if (idx === activeIndex && now - lastProgressSave > 3500) {
+            lastProgressSave = now;
+            persistProgress({
+              seriesId: item.series_id,
+              episodeId: item.id,
+              positionSeconds: video.currentTime,
+              episodeNumber: item.episode_number,
+              seriesSlug: item.series_slug,
+              seriesTitle: item.series_title,
+              seriesCoverUrl: item.series_cover_url,
+              durationSeconds: Math.round(video.duration) || item.duration_seconds,
+            });
+          }
+        });
+
+        scrubber.addEventListener('input', () => {
+          if (Number.isFinite(video.duration) && video.duration > 0) {
+            video.currentTime = (Number(scrubber.value) / 100) * video.duration;
+          }
+        });
+
+        // Auto-advance 3-second cliffhanger countdown on episode end
+        video.addEventListener('ended', () => {
+          const nextItem = feedItems[idx + 1];
+          if (!nextItem) {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+            return;
+          }
+          slide.querySelector('.next-ep-label').textContent =
+            `${nextItem.series_title} — Ep ${nextItem.episode_number}`;
+          let remaining = 3;
+          ring.textContent = String(remaining);
+          countdownBox.hidden = false;
+          clearInterval(countdownTimer);
+          countdownTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+              cancelCountdown(slide);
+              scrollToSlide(idx + 1);
+            } else {
+              ring.textContent = String(remaining);
+            }
+          }, 1000);
+        });
+
+        slide.querySelector('.cancel-next-btn').addEventListener('click', () => {
+          cancelCountdown(slide);
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        });
+
+        slide.querySelector('.play-next-btn').addEventListener('click', () => {
+          cancelCountdown(slide);
+          scrollToSlide(idx + 1);
+        });
+
+        likeBtn.addEventListener('click', async () => {
+          try {
+            const res = await apiFetch(`/api/likes/${item.id}`, { method: 'POST' });
+            likeBtn.classList.toggle('active', res.liked);
+            likeBtn.querySelector('.ms').classList.toggle('filled', res.liked);
+            likeBtn.querySelector('.reel-action-count').textContent = formatViews(res.like_count);
+          } catch (err) {
+            showSnackbar(err.message);
+          }
+        });
+
+        saveBtn.addEventListener('click', async () => {
+          try {
+            const res = await apiFetch(`/api/bookmarks/${item.series_id}`, { method: 'POST' });
+            saveBtn.classList.toggle('active', res.bookmarked);
+            saveBtn.querySelector('.ms').classList.toggle('filled', res.bookmarked);
+            showSnackbar(res.bookmarked ? 'Saved to watchlist' : 'Removed from watchlist');
+          } catch (err) {
+            showSnackbar(err.message);
+          }
+        });
+
+        slide.querySelector('.eps-btn').addEventListener('click', () => {
+          episodesDialog.showModal();
+        });
+
+        slide.querySelector('.share-btn').addEventListener('click', async () => {
+          const shareUrl = `${window.location.origin}/watch?series=${encodeURIComponent(item.series_slug)}&ep=${item.episode_number}`;
+          if (navigator.share) {
+            navigator.share({ title: `${item.series_title} — Ep ${item.episode_number}`, url: shareUrl }).catch(() => {});
+          } else {
+            await navigator.clipboard?.writeText(shareUrl).catch(() => {});
+            showSnackbar('Episode link copied');
+          }
+        });
+
+        return slide;
+      }
+
+      function bindSnapSync() {
+        const slides = stage.querySelectorAll('.reel-slide');
+        if ('onscrollsnapchange' in HTMLElement.prototype) {
+          stage.addEventListener('scrollsnapchange', (event) => {
+            const target = event.snapTargetBlock;
+            if (target?.dataset?.index !== undefined) {
+              activateSlide(Number(target.dataset.index));
+            }
+          });
+        } else {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              let best = null;
+              for (const entry of entries) {
+                if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+                  best = entry;
+                }
+              }
+              if (best && best.intersectionRatio >= 0.6) {
+                activateSlide(Number(best.target.dataset.index));
+              }
+            },
+            { root: stage, threshold: [0.6, 0.9] }
+          );
+          slides.forEach((s) => observer.observe(s));
+        }
+      }
+
+      document.getElementById('prev-slide-btn').addEventListener('click', () => scrollToSlide(activeIndex - 1));
+      document.getElementById('next-slide-btn').addEventListener('click', () => scrollToSlide(activeIndex + 1));
+
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        const slides = stage.querySelectorAll('.reel-slide');
+        const currentSlide = slides[activeIndex];
+        const currentVideo = currentSlide?.querySelector('video');
+        if (e.code === 'Space' && currentVideo) {
+          e.preventDefault();
+          currentVideo.click();
+        } else if (e.code === 'ArrowDown') {
+          e.preventDefault();
+          scrollToSlide(activeIndex + 1);
+        } else if (e.code === 'ArrowUp') {
+          e.preventDefault();
+          scrollToSlide(activeIndex - 1);
+        } else if (e.key.toLowerCase() === 'm' && currentVideo) {
+          isMuted = !isMuted;
+          currentVideo.muted = isMuted;
+          syncMuteButtons();
+        }
+      });
+
+      async function boot() {
+        try {
+          const qs = requestedSeries ? `?series=${encodeURIComponent(requestedSeries)}` : '';
+          const data = await apiFetch(`/api/feed${qs}`);
+          feedItems = data.items || [];
+          if (!feedItems.length) {
+            stage.innerHTML = `<div class="surface-card" style="margin:40px auto;max-width:400px;text-align:center"><h2>No episodes yet</h2><a class="btn btn-filled" href="/">Back home</a></div>`;
+            return;
+          }
+
+          stage.innerHTML = '';
+          feedItems.forEach((item, idx) => stage.appendChild(buildSlide(item, idx)));
+          bindSnapSync();
+
+          let startIndex = 0;
+          if (requestedEpNum > 0) {
+            const match = feedItems.findIndex((i) => i.episode_number === requestedEpNum);
+            if (match >= 0) startIndex = match;
+          }
+
+          if (startIndex > 0) {
+            const target = stage.querySelectorAll('.reel-slide')[startIndex];
+            target.scrollIntoView({ behavior: 'instant', block: 'start' });
+          }
+          activateSlide(startIndex);
+        } catch (err) {
+          showSnackbar(err.message);
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+# Node & Environment
+node_modules/
+.env
+.env.local
+server/local.db*
+server/uploads/*
+!server/uploads/.gitkeep
+server/public/
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/.idea/
+*.iml
+*.jks
+*.keystore
+
+# OS & Logs
+.DS_Store
+*.log
