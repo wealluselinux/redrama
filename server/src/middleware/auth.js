@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { getDb } from '../db.js';
@@ -108,6 +109,47 @@ export async function requireOwner(req, res, next) {
     if (!isOwnerUser(user)) {
       return res.status(403).json({
         error: 'Forbidden. Owner access is required for the Admin Center.',
+      });
+    }
+    req.user = user;
+    req.actorId = `user:${user.id}`;
+    req.isOwner = true;
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a || ''));
+  const bufB = Buffer.from(String(b || ''));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+// Allows either an authenticated Owner JWT OR a matching x-admin-api-key header
+export async function requireOwnerOrAdminKey(req, res, next) {
+  try {
+    const providedKey =
+      req.headers['x-admin-api-key'] || req.headers['x-admin-key'] || '';
+    if (
+      providedKey &&
+      config.adminApiKey &&
+      safeEqual(providedKey, config.adminApiKey)
+    ) {
+      req.isOwner = true;
+      return next();
+    }
+
+    const user = await resolveUserFromRequest(req);
+    if (!user) {
+      return res.status(401).json({
+        error: 'Authentication required. Sign in as owner or provide x-admin-api-key.',
+      });
+    }
+    if (!isOwnerUser(user)) {
+      return res.status(403).json({
+        error: 'Forbidden. Owner access is required.',
       });
     }
     req.user = user;
